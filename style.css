@@ -12,7 +12,7 @@ body {
 }
 
 .container {
-    posiotion: relative;
+    position: relative;
 
     transform: translateY(70%);
 }

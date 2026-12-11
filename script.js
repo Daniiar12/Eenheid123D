@@ -1,60 +1,99 @@
-const eenhedenBasis = ["km", "hm", "dam", "m", "dm", "cm", "mm"];
 
-const dimensieSelect = document.querySelector("select.form-select");
-const getalInput = document.getElementById("getal");
-const antwoordInput = document.querySelector('input[aria-label="Antwoord"]');
-const nieuwKnop = document.getElementById("nieuwKnop");
-const checkKnop = document.querySelector(".btn-success");
-const labels = document.querySelectorAll(".input-group-text");
+const eenheden = ["km", "hm", "dam", "m", "dm", "cm", "mm"];
 
-let juistAntwoord = 0;
 
-function formatEenheid(eenheid, dimensie) {
-    if (dimensie === 2) return `${eenheid}²`;
-    if (dimensie === 3) return `${eenheid}³`;
+const dimensieKeuze = document.querySelector("select.form-select");
+const beginGetalVeld = document.getElementById("getal");
+const antwoordVeld = document.querySelector('input[aria-label="Antwoord"]');
+const nieuweSomKnop = document.getElementById("nieuwKnop");
+const controleerKnop = document.querySelector(".btn-success");
+const eenheidLabels = document.querySelectorAll(".input-group-text");
+
+
+let verwachtAntwoord = 0;
+
+
+function maakEenheidTekst(eenheid, dimensie) {
+    if (dimensie === 2) {
+        return `${eenheid}²`;
+    }
+    if (dimensie === 3) {
+        return `${eenheid}³`;
+    }
     return eenheid;
 }
 
-function nieuweSom() {
-    const dimensie = Number(dimensieSelect.value);
-    const stapFactor = Math.pow(10, dimensie); // 10, 100 of 1000
 
-    const startIndex = Math.floor(Math.random() * eenhedenBasis.length);
-    let doelIndex = Math.floor(Math.random() * eenhedenBasis.length);
-    if (doelIndex === startIndex) {
-        doelIndex = (startIndex + 1) % eenhedenBasis.length;
-    }
-
-    const startGetal = Math.floor(Math.random() * 999000 + 1000) / 1000;
-    const verschilStappen = doelIndex - startIndex;
-    juistAntwoord = startGetal * Math.pow(stapFactor, verschilStappen);
-
-    getalInput.value = startGetal.toFixed(3);
-    labels[0].textContent = formatEenheid(eenhedenBasis[startIndex], dimensie);
-    labels[1].textContent = formatEenheid(eenhedenBasis[doelIndex], dimensie);
-
-    antwoordInput.value = "";
-    antwoordInput.classList.remove("is-valid", "is-invalid");
-    antwoordInput.focus();
+function kiesStartGetal() {
+    const willekeurig = Math.floor(Math.random() * 999000 + 1000);
+    return willekeurig / 1000;
 }
 
+
+function berekenAntwoord(startGetal, stapGrootte, aantalStappen) {
+
+    return startGetal * Math.pow(stapGrootte, aantalStappen);
+}
+
+
+function maakNieuweSom() {
+    const dimensie = Number(dimensieKeuze.value);
+    const stapGrootte = Math.pow(10, dimensie);
+
+
+    const beginIndex = Math.floor(Math.random() * eenheden.length);
+    let doelIndex = Math.floor(Math.random() * eenheden.length);
+
+    if (doelIndex === beginIndex) {
+        doelIndex = (beginIndex + 1) % eenheden.length;
+    }
+
+    const startGetal = kiesStartGetal();
+    const aantalStappen = doelIndex - beginIndex;
+    verwachtAntwoord = berekenAntwoord(startGetal, stapGrootte, aantalStappen);
+
+
+    beginGetalVeld.value = startGetal.toFixed(3);
+    eenheidLabels[0].textContent = maakEenheidTekst(eenheden[beginIndex], dimensie);
+    eenheidLabels[1].textContent = maakEenheidTekst(eenheden[doelIndex], dimensie);
+
+
+    antwoordVeld.value = "";
+    antwoordVeld.classList.remove("is-valid", "is-invalid");
+    antwoordVeld.focus();
+}
+
+
 function controleerAntwoord() {
-    const ingevuld = Number(antwoordInput.value.trim().replace(",", "."));
-    if (antwoordInput.value.trim() === "" || Number.isNaN(ingevuld)) {
-        antwoordInput.classList.add("is-invalid");
+
+    const tekstZonderSpaties = antwoordVeld.value.trim().replace(",", ".");
+    const ingevuldGetal = Number(tekstZonderSpaties);
+
+
+    if (tekstZonderSpaties === "" || Number.isNaN(ingevuldGetal)) {
+        antwoordVeld.classList.remove("is-valid");
+        antwoordVeld.classList.add("is-invalid");
         return;
     }
 
-    const klopt = Math.abs(ingevuld - juistAntwoord) < 1e-6;
-    antwoordInput.classList.toggle("is-valid", klopt);
-    antwoordInput.classList.toggle("is-invalid", !klopt);
+
+    const verschil = Math.abs(ingevuldGetal - verwachtAntwoord);
+    const isGoed = verschil < 1e-6;
+
+    antwoordVeld.classList.toggle("is-valid", isGoed);
+    antwoordVeld.classList.toggle("is-invalid", !isGoed);
 }
 
-nieuwKnop.addEventListener("click", nieuweSom);
-dimensieSelect.addEventListener("change", nieuweSom);
-checkKnop.addEventListener("click", controleerAntwoord);
-antwoordInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") controleerAntwoord();
+
+nieuweSomKnop.addEventListener("click", maakNieuweSom);
+dimensieKeuze.addEventListener("change", maakNieuweSom);
+controleerKnop.addEventListener("click", controleerAntwoord);
+
+antwoordVeld.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+        controleerAntwoord();
+    }
 });
 
-nieuweSom();
+
+maakNieuweSom();
